@@ -13,7 +13,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY www/ ./
 RUN composer dump-autoload --no-dev --optimize --no-scripts
 
-FROM dunglas/frankenphp:1-php8.4@sha256:8f0d509ad824fa86da88b55c5ea9f1605380f423ab55ec3a72864cc223491bfd
+FROM dunglas/frankenphp:1-php8.4@sha256:61ea4bb945e3a85826e28df012cbcea3ef7f0d73c993f6c700b872e99c0f9f4b
 
 RUN install-php-extensions pdo_mysql pcntl bcmath zip intl opcache
 
