@@ -8,5 +8,5 @@ namespace App;
  */
 final class AppVersion
 {
-    public const CURRENT = '1.0.2';
+    public const CURRENT = '1.1.0';
 }

@@ -6,10 +6,32 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
+### Added
+
+- Opt-in net store revenue reporting in the product dashboard and the `get-revenue` MCP tool.
+  Google Play Earnings and Apple financial reports sync automatically. Huawei AppGallery settlement
+  amounts can be imported as CSV. Revenue keeps the store's reporting dates and original currency.
+
 ### Changed
 
 - The logo text and the panel name come from `APP_NAME` (default `Mobile Metrics MCP`), so an
   installation can rename itself in `.env`.
+- Revenue queries use `get-revenue`. The daily metrics tools cover non-financial metrics.
+- Updated Filament to 5.12.2, Laravel MCP to 1.3.0, Laravel Socialite to 5.33.0, and Symfony Intl to
+  8.2.0. The `deploy/` stack now uses PHP 8.6 with a compatible OAuth server dependency.
+
+### Fixed
+
+- Missing metric data appears as a gap in product charts and returns `null` in period comparisons.
+- The database queue's default retry window now exceeds the Docker worker timeout, reducing the
+  chance of duplicate runs for long sync jobs.
+
+### Security
+
+- New social identities can link to an existing account only when the provider confirms ownership
+  of the matching email address.
 
 ## [1.0.2] - 2026-11-18
 
@@ -53,6 +75,7 @@ First public release.
 - Updated `laravel/framework` to 13.43 (fixes the concurrency process output injection advisory
   for versions before 13.40).
 
-[Unreleased]: https://github.com/bmericc/mobile-metrics-mcp/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/bmericc/mobile-metrics-mcp/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/bmericc/mobile-metrics-mcp/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/bmericc/mobile-metrics-mcp/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/bmericc/mobile-metrics-mcp/releases/tag/v1.0.1
