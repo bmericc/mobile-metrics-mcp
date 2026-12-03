@@ -6,7 +6,7 @@
 # On start, the web server container runs the migrations and creates the OAuth keys
 # (see docker/entrypoint.sh; AUTO_MIGRATE=false turns the migrations off).
 
-FROM composer:2@sha256:0c8e663f14c94d07b3c45b175c51f5a14718508f21fe4dd7e54f09488dd0ed71 AS vendor
+FROM composer:2@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS vendor
 WORKDIR /app
 COPY www/composer.json www/composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
