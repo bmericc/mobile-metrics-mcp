@@ -5,6 +5,7 @@ namespace App\Mcp\Servers;
 use App\AppVersion;
 use App\Mcp\Tools\ComparePeriodsTool;
 use App\Mcp\Tools\GetMetricsTool;
+use App\Mcp\Tools\GetRevenueTool;
 use App\Mcp\Tools\GetReviewsTool;
 use App\Mcp\Tools\ListAppsTool;
 use App\Mcp\Tools\SyncStatusTool;
@@ -16,12 +17,13 @@ use Laravel\Mcp\Server\Attributes\Version;
 
 #[Name('Mobile Metrics MCP')]
 #[Version(AppVersion::CURRENT)]
-#[Instructions('Google Play, Apple App Store ve Huawei AppGallery\'de yayınlanan uygulamaların istatistiklerini (kurulum, kaldırma, aktif cihaz, gelir, crash/ANR, puan) ve kullanıcı yorumlarını sorgular. Yalnızca token sahibinin workspace\'lerindeki geliştirici hesapları görünür. Önce list-apps ile store_app/product id\'lerini bul; aynı uygulamanın mağazalardaki karşılıkları product altında gruplanır. Metrikler günlüktür ve mağazaya göre 1-2 gün gecikmeli gelir; güncelliği sync-status ile kontrol et. Araçlar ham veri döndürür, yorumu sen yap. Salt okunurdur; yorumlara yanıt verme gibi yazma işlemleri yalnızca panelden yapılır.')]
+#[Instructions('Google Play, Apple App Store ve Huawei AppGallery uygulamalarının istatistiklerini ve yorumlarını sorgular. Önce list-apps ile kullanıcının çalışma alanındaki uygulama ve ürünleri bul. Günlük metriklerin güncelliğini sync-status ile kontrol et. Net mağaza geliri için get-revenue kullan; tutarları değerlendirirken rapor dönemini, para birimini ve kapsamı dikkate al. Araçlar salt okunurdur.')]
 class StoreMetricsServer extends Server
 {
     protected array $tools = [
         ListAppsTool::class,
         GetMetricsTool::class,
+        GetRevenueTool::class,
         ComparePeriodsTool::class,
         TopCountriesTool::class,
         GetReviewsTool::class,

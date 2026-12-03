@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Store;
 use App\Mcp\Servers\StoreMetricsServer;
+use App\Mcp\Tools\ComparePeriodsTool;
 use App\Mcp\Tools\GetMetricsTool;
 use App\Mcp\Tools\ListAppsTool;
 use App\Models\DailyMetric;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Stores\Metric;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class McpScopingTest extends TestCase
@@ -72,5 +74,47 @@ class McpScopingTest extends TestCase
                 ->where('rows.0.group', 'app_store')->where('rows.0.value', 40)
                 ->where('rows.1.group', 'google_play')->where('rows.1.value', 100)
                 ->etc());
+    }
+
+    #[DataProvider('periodComparisons')]
+    public function test_compare_periods_preserves_missing_data_and_recorded_zero(
+        string $metric,
+        ?int $current,
+        ?int $previous,
+        ?int $change,
+        ?int $percent,
+    ): void {
+        [$user, $app] = $this->userWithApp('Alice App');
+
+        foreach (['2026-10-02' => $current, '2026-10-01' => $previous] as $date => $value) {
+            if ($value !== null) {
+                DailyMetric::create(['store_app_id' => $app->id, 'date' => $date, 'metric' => $metric, 'value' => $value]);
+            }
+        }
+
+        StoreMetricsServer::actingAs($user)
+            ->tool(ComparePeriodsTool::class, [
+                'metric' => $metric,
+                'current_from' => '2026-10-02', 'current_to' => '2026-10-02',
+                'previous_from' => '2026-10-01', 'previous_to' => '2026-10-01',
+            ])
+            ->assertOk()
+            ->assertStructuredContent(fn ($json) => $json
+                ->where('metric', $metric)
+                ->where('current', $current)
+                ->where('previous', $previous)
+                ->where('change', $change)
+                ->where('change_pct', $percent));
+    }
+
+    public static function periodComparisons(): array
+    {
+        return [
+            'current missing' => [Metric::INSTALLS, null, 10, null, null],
+            'previous missing for an average' => [Metric::RATING_AVG, 4, null, null, null],
+            'both missing' => [Metric::INSTALLS, null, null, null, null],
+            'current zero' => [Metric::INSTALLS, 0, 10, -10, -100],
+            'previous zero' => [Metric::INSTALLS, 10, 0, 10, null],
+        ];
     }
 }

@@ -30,8 +30,8 @@ mobile-metrics-mcp/
 
 ## How it works
 
-- **Sign-in:** Google, Apple or Huawei ID (`/login`). There are no passwords. A user who signs in with
-  the same e-mail through another provider lands in the same account. The first sign-in creates a
+- **Sign-in:** Google, Apple or Huawei ID (`/login`). There are no passwords. A new sign-in links to
+  an existing account when the provider confirms ownership of a matching email. A new user gets a
   personal workspace.
 - **Workspaces (tenants):** A user can belong to several workspaces. Each workspace can hold several
   developer accounts per store (`store_accounts`).
@@ -48,7 +48,7 @@ mobile-metrics-mcp/
   `products` groups the same app across stores.
 - **MCP:** `/mcp` (Passport OAuth, `Mcp::oauthRoutes()`). The tools are read-only and, through
   `ScopesToUser`, see only the token owner's workspaces:
-  `list-apps`, `get-metrics`, `compare-periods`, `top-countries`, `get-reviews`, `sync-status`.
+  `list-apps`, `get-metrics`, `get-revenue`, `compare-periods`, `top-countries`, `get-reviews`, `sync-status`.
 - **Panels:** `/app/{workspace}` for users, `/admin` for the system (`users.is_admin`).
 - **Public pages:** `/` landing page, `/privacy` and `/terms` (TR), `/en/privacy` and `/en/terms` (EN).
 
@@ -59,9 +59,26 @@ tried with real accounts yet.
 
 | Store | Metrics | Reviews | Known gaps |
 |---|---|---|---|
-| App Store | Analytics Reports (Standard) | customerReviews | No revenue (Sales reports) |
-| Google Play | GCS bulk reports + Reporting API (crash/ANR rate) | reviews.list (last 7 days) | No revenue (earnings zip) |
-| AppGallery | appDownloadExport (daily total + per-country by day) | Comments API (needs the country list and site) | No revenue; apps are found from a package name list |
+| App Store | Analytics Reports (Standard) and detailed finance reports | customerReviews | Finance access requires an eligible team key |
+| Google Play | GCS bulk reports, Earnings and Reporting API (crash/ANR rate) | reviews.list (last 7 days) | Earnings requires global financial data access |
+| AppGallery | appDownloadExport and manual settlement import | Comments API (needs the country list and site) | App discovery uses the package name list |
+
+## Store revenue
+
+Turn on **Gelir raporlaması** in the store account settings to make its revenue available to the
+workspace in the product report and the `get-revenue` MCP tool. Google Play uses the Earnings reports
+bucket. Apple uses the vendor number and a team key with Finance access. The scheduler requests the
+two previous report months daily. **Geliri eşitle** lets you request a different month.
+
+For AppGallery, open the store app and choose **Uzlaşma raporu yükle**. Select the statement's actual
+dates and upload a comma-separated CSV with columns `amount,currency,country`. Include the app's
+signed net settlement amounts for the whole period. The `country` column is optional. Re-uploading
+the same period replaces its previous amounts.
+
+The product report and MCP return source periods and currencies. They show totals for matching
+periods with coverage across the selected apps in a shared currency. A missing report has no amount.
+The automated import attributes proceeds by package or app ID. Account-level adjustments without
+an app identifier stay in the source report.
 
 Raw report files are kept under `storage/app/private/raw-reports`. When the column names do not
 match, the sync stops with a clear error and stores the received column list in `raw_reports.error`.

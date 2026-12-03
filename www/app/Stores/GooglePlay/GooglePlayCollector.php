@@ -27,7 +27,7 @@ use Throwable;
  * (credentials.service_account_json). credentials.reports_bucket hesabı tek bir Play geliştirici hesabına bağlar:
  * uygulamalar o bucket'taki raporlardan, henüz raporu olmayan yeni uygulamalar mağaza sayfasındaki geliştirici
  * kimliğinden bulunur. Bucket yoksa erişilebilen tüm uygulamalar alınır, kurulum raporları atlanır.
- * Gelir (earnings/ zip raporları) henüz toplanmıyor.
+ * Aylık gelir ayrı eşitleme işinde Earnings raporlarından alınır.
  */
 class GooglePlayCollector implements StoreCollector
 {

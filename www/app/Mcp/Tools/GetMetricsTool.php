@@ -26,7 +26,7 @@ class GetMetricsTool extends Tool
     {
         $validated = $request->validate([
             ...$this->appFilterRules(),
-            'metric' => 'required|in:'.implode(',', Metric::all()),
+            'metric' => 'required|in:'.implode(',', Metric::daily()),
             'from' => 'required|date',
             'to' => 'required|date|after_or_equal:from',
             'granularity' => 'sometimes|in:day,week,month',
@@ -93,7 +93,7 @@ class GetMetricsTool extends Tool
     {
         return [
             ...$this->appFilterSchema($schema),
-            'metric' => $schema->string()->enum(Metric::all())->required()
+            'metric' => $schema->string()->enum(Metric::daily())->required()
                 ->description('Normalize metrik adı.'),
             'from' => $schema->string()->required()->description('Başlangıç tarihi (YYYY-MM-DD).'),
             'to' => $schema->string()->required()->description('Bitiş tarihi (YYYY-MM-DD), dahil.'),

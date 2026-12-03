@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
  *  - app_store:   issuer_id, key_id, private_key (.p8 içeriği), vendor_number
  *  - app_gallery: client_id, client_secret
  */
-#[Fillable(['workspace_id', 'store', 'label', 'credentials', 'status', 'last_verified_at', 'last_error'])]
+#[Fillable(['workspace_id', 'store', 'label', 'credentials', 'status', 'last_verified_at', 'last_error', 'revenue_enabled'])]
 #[Hidden(['credentials'])]
 class StoreAccount extends Model
 {
@@ -37,6 +37,7 @@ class StoreAccount extends Model
             'store' => Store::class,
             'credentials' => 'encrypted:array',
             'last_verified_at' => 'datetime',
+            'revenue_enabled' => 'boolean',
         ];
     }
 

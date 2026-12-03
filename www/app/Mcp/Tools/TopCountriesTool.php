@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[IsReadOnly]
-#[Description('Bir sayaç metriğinde (installs, revenue vb.) seçilen dönemde en yüksek değere sahip ülkeleri döndürür.')]
+#[Description('Bir sayaç metriğinde (installs vb.) seçilen dönemde en yüksek değere sahip ülkeleri döndürür.')]
 class TopCountriesTool extends Tool
 {
     use ScopesToUser;
@@ -23,7 +23,7 @@ class TopCountriesTool extends Tool
     {
         $validated = $request->validate([
             ...$this->appFilterRules(),
-            'metric' => 'required|in:'.implode(',', Metric::all()),
+            'metric' => 'required|in:'.implode(',', Metric::daily()),
             'from' => 'required|date',
             'to' => 'required|date|after_or_equal:from',
             'limit' => 'sometimes|integer|min:1|max:100',
@@ -49,7 +49,7 @@ class TopCountriesTool extends Tool
     {
         return [
             ...$this->appFilterSchema($schema),
-            'metric' => $schema->string()->enum(Metric::all())->required(),
+            'metric' => $schema->string()->enum(Metric::daily())->required(),
             'from' => $schema->string()->required()->description('YYYY-MM-DD'),
             'to' => $schema->string()->required()->description('YYYY-MM-DD'),
             'limit' => $schema->integer()->description('Varsayılan 10, en fazla 100.'),

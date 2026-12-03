@@ -65,7 +65,7 @@ class ProductReport
     /**
      * Grafik için: her gün için mağaza başına değer.
      *
-     * @return array{labels: array<string>, series: array<string, array<float>>}
+     * @return array{labels: array<string>, series: array<string, array<float|null>>}
      */
     public function series(string $metric): array
     {
@@ -81,7 +81,7 @@ class ProductReport
 
         foreach ($this->apps->pluck('store')->unique() as $store) {
             $byDay = $values->get($store->value, collect());
-            $series[$store->value] = $days->map(fn ($day) => $byDay->get($day, 0.0))->all();
+            $series[$store->value] = $days->map(fn ($day) => $byDay->get($day))->all();
         }
 
         return [

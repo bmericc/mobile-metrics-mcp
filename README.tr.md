@@ -30,8 +30,9 @@ mobile-metrics-mcp/
 
 ## Mimari
 
-- **Giriş:** Google, Apple veya Huawei ID ile (`/login`). Parola yok. Aynı e-postayla farklı
-  sağlayıcıdan gelen kullanıcı tek hesapta birleşir. İlk girişte kişisel workspace açılır.
+- **Giriş:** Google, Apple veya Huawei ID ile (`/login`). Parola yok. Sağlayıcının sahipliğini
+  doğruladığı e-posta adresi mevcut bir hesapla eşleşirse giriş o hesaba bağlanır. Yeni kullanıcı
+  için kişisel workspace açılır.
 - **Workspace (tenant):** Kullanıcı birden fazla workspace'e üye olabilir; her workspace'te
   mağaza başına birden fazla geliştirici hesabı (`store_accounts`) tutulabilir.
 - **Giriş kimliği ≠ mağaza erişimi.** Mağaza verisi için ayrıca kimlik bilgisi girilir:
@@ -47,7 +48,7 @@ mobile-metrics-mcp/
   `products` aynı uygulamanın mağazalardaki karşılıklarını gruplar.
 - **MCP:** `/mcp` (Passport OAuth, `Mcp::oauthRoutes()`). Araçlar salt okunur ve
   `ScopesToUser` ile yalnızca token sahibinin workspace'lerini görür:
-  `list-apps`, `get-metrics`, `compare-periods`, `top-countries`, `get-reviews`, `sync-status`.
+  `list-apps`, `get-metrics`, `get-revenue`, `compare-periods`, `top-countries`, `get-reviews`, `sync-status`.
 - **Paneller:** `/app/{workspace}` kullanıcı paneli, `/admin` sistem paneli (`users.is_admin`).
 - **Herkese açık sayfalar:** `/` tanıtım, `/privacy` + `/terms` (TR), `/en/privacy` + `/en/terms` (EN).
 
@@ -57,9 +58,26 @@ mobile-metrics-mcp/
 
 | Mağaza | Metrikler | Yorumlar | Bilinen eksik |
 |---|---|---|---|
-| App Store | Analytics Reports (Standard) | customerReviews | Gelir (Sales reports) yok |
-| Google Play | GCS bulk raporlar + Reporting API (crash/ANR oranı) | reviews.list (son 7 gün) | Gelir (earnings zip) yok |
-| AppGallery | appDownloadExport (günlük toplam + gün gün ülke) | Comments API (ülke listesi ve site gerekli) | Gelir yok; uygulamalar paket adı listesinden bulunur |
+| App Store | Analytics Reports (Standard) ve ayrıntılı finans raporu | customerReviews | Finans raporu için uygun ekip anahtarı gerekir |
+| Google Play | GCS toplu raporlar, Earnings ve Reporting API (crash/ANR oranı) | reviews.list (son 7 gün) | Earnings için hesap genelinde finansal veri izni gerekir |
+| AppGallery | appDownloadExport ve elle uzlaşma dosyası yükleme | Comments API (ülke listesi ve site gerekli) | Uygulamalar paket adı listesinden bulunur |
+
+## Mağaza geliri
+
+Mağaza hesabında **Gelir raporlaması** seçeneğini açınca tutarlar çalışma alanındaki ürün raporunda
+ve `get-revenue` MCP aracında görünür. Google Play için Earnings rapor bucket’ı, Apple için vendor
+number ve Finance yetkili ekip anahtarı kullanılır. Önceki iki rapor ayı her gün sorgulanır.
+Başka bir ay için mağaza hesabında **Geliri eşitle** işlemini kullanın.
+
+AppGallery uygulamasında **Uzlaşma raporu yükle** işlemini açın ve ekstredeki gerçek dönem tarihlerini
+seçin. Uygulamanın o dönemdeki işaretli net tutarlarını `amount,currency,country` sütunlarıyla virgülle
+ayrılmış CSV olarak yükleyin. `country` isteğe bağlıdır. Aynı dönemi tekrar yükleyince yeni tutarlar
+öncekilerin yerini alır.
+
+Panel ve MCP, tutarları kaynağın dönem tarihleri ve para birimiyle gösterir. Toplam için seçilen
+uygulamaların aynı dönemi ve para birimini kapsaması gerekir. Rapor gelmediyse tutar boş kalır.
+Otomatik aktarım tutarları paket veya uygulama kimliğiyle eşleştirir. Uygulama kimliği olmayan hesap
+geneli düzeltmeler kaynak raporda saklanır.
 
 Ham rapor dosyaları `storage/app/private/raw-reports` altında saklanır; sütun adı uyuşmazlığında
 sync açık hatayla durur ve gelen sütun listesini `raw_reports.error` alanına yazar.

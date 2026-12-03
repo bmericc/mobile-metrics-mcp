@@ -7,6 +7,7 @@ use App\Models\StoreAccount;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -31,6 +32,9 @@ class StoreAccountForm
                 TextInput::make('label')
                     ->label('Hesap adı')
                     ->required(),
+                Toggle::make('revenue_enabled')
+                    ->label('Gelir raporlaması')
+                    ->helperText('Mağaza gelirini çalışma alanının panelinde ve MCP sorgularında gösterir.'),
 
                 Section::make('Google Play kimlik bilgileri')
                     ->visible(fn (Get $get) => self::isStore($get('store'), Store::GooglePlay))

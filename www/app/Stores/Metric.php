@@ -57,8 +57,8 @@ final class Metric
     /**
      * @return array<string>
      */
-    public static function all(): array
+    public static function daily(): array
     {
-        return array_values(array_filter((new \ReflectionClass(self::class))->getConstants(), 'is_string'));
+        return array_values(array_diff((new \ReflectionClass(self::class))->getConstants(), [self::REVENUE]));
     }
 }

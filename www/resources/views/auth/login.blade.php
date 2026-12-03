@@ -98,7 +98,7 @@
                 @endforelse
             </div>
 
-            <p class="note">Aynı e-posta adresini kullanan Google, Apple ve Huawei hesapların tek hesapta birleşir.</p>
+            <p class="note">Sağlayıcının sahipliğini doğruladığı e-posta adresi mevcut hesabınla eşleşirse girişler aynı hesaba bağlanır.</p>
 
             <p class="legal">
                 Devam ederek <a href="{{ route('legal.terms') }}">Kullanım Koşulları</a>'nı ve

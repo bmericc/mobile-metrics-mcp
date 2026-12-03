@@ -42,7 +42,7 @@ class ProductReportTest extends TestCase
                 'name' => "Radyo C {$store->label()}", 'product_id' => $this->product->id,
             ]);
 
-            foreach (['2026-10-20' => 5, '2026-10-22' => 7, '2026-09-01' => 999] as $date => $value) {
+            foreach (['2026-10-19' => 0, '2026-10-20' => 5, '2026-10-22' => 7, '2026-09-01' => 999] as $date => $value) {
                 DailyMetric::create(['store_app_id' => $app->id, 'date' => $date, 'metric' => 'installs', 'value' => $value]);
             }
             DailyMetric::create(['store_app_id' => $app->id, 'date' => '2026-10-22', 'country' => 'TR', 'metric' => 'installs', 'value' => 6]);
@@ -59,7 +59,7 @@ class ProductReportTest extends TestCase
 
         $series = $report->series('installs');
         $this->assertCount(7, $series['labels']);
-        $this->assertSame([0.0, 0.0, 0.0, 0.0, 5.0, 0.0, 7.0], $series['series']['google_play']);
+        $this->assertSame([null, null, null, 0.0, 5.0, null, 7.0], $series['series']['google_play']);
         $this->assertArrayHasKey('app_gallery', $series['series']);
 
         $summary = collect($report->summary())->keyBy(fn ($row) => $row['store']->value);

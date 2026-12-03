@@ -6,6 +6,7 @@ use App\Filament\App\Resources\Products\ProductResource;
 use App\Filament\App\Resources\Products\Widgets\ProductLatestReviews;
 use App\Filament\App\Resources\Products\Widgets\ProductMetricsChart;
 use App\Filament\App\Resources\Products\Widgets\ProductPlatformSummary;
+use App\Filament\App\Resources\Products\Widgets\ProductRevenue;
 use App\Filament\App\Resources\Products\Widgets\ProductTopCountries;
 use App\Stores\Metric;
 use Filament\Actions\Action;
@@ -65,6 +66,7 @@ class ProductReport extends Page
                 ->schema(fn (): array => $this->getWidgetsSchemaComponents([
                     ProductMetricsChart::class,
                     ProductPlatformSummary::class,
+                    ProductRevenue::class,
                     ProductTopCountries::class,
                     ProductLatestReviews::class,
                 ])),

@@ -49,6 +49,7 @@ class ProductMetricsChart extends ChartWidget
                 'borderColor' => ProductReport::STORE_COLORS[$store],
                 'backgroundColor' => ProductReport::STORE_COLORS[$store].'22',
                 'pointRadius' => 2,
+                'spanGaps' => false,
                 'tension' => 0.25,
             ])->values()->all(),
         ];
